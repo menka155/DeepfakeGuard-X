@@ -1,0 +1,115 @@
+# EXPERIMENTS & ABLATION TEMPLATES: DeepfakeGuard-X
+
+> **Note:** No fabricated or hypothetical results are included in this file. All tables below serve as structured templates automatically populated by `ExperimentManager` and `AblationStudyRunner` once the dataset is integrated and executed.
+
+---
+
+## 1. Experiment Tracking Record Format
+
+Every experiment executed via `main.py` creates a dedicated directory `experiments/<experiment_id>/` containing:
+- `experiment_manifest.json`: Complete provenance record:
+  - `experiment_id`, `timestamp_utc`, `protocol`, `model_variant`, `backbone`, `branch_mode`, `fusion_type`, `frequency_bands`, `augmentation_profile`, `consistency_regularization`, `seed`, `split_summary` (counts and group IDs), `checkpoint_path`, `runtime_seconds`, and `metrics`.
+- `config_snapshot.yaml`: Exact YAML configuration used for the run.
+- `training_history.csv`: Epoch-by-epoch loss, accuracy, ROC-AUC, and learning rate.
+- `test_predictions.csv`: Sample-level predictions (`filepath`, `video_id`, `generator`, `y_true`, `y_prob`, `entropy`).
+- Plots: `confusion_matrix.png`, `roc_pr_curves.png`, `reliability_diagram.png`, and `robustness_curves.png`.
+
+---
+
+## 2. Baseline Comparison Template (Protocols A & C)
+
+| Model ID | Architecture | Branch Mode | Fusion | Robustness Training | In-Domain AUC | Unseen-Gen AUC | Gen. Gap ($\Delta$) | EER | TPR@5%FPR | ECE |
+| :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline A** | ResNet-18 | Spatial Only | N/A | Standard | TBD | TBD | TBD | TBD | TBD | TBD |
+| **Baseline B** | EfficientNet-B0 | Spatial Only | N/A | Standard | TBD | TBD | TBD | TBD | TBD | TBD |
+| **Baseline C** | Frequency CNN | Frequency Only | N/A | Standard | TBD | TBD | TBD | TBD | TBD | TBD |
+| **Baseline D** | SFR-Net (No Rob) | Spatial + Freq | Attention | None | TBD | TBD | TBD | TBD | TBD | TBD |
+| **SFR-Net (Ours)** | SFR-Net | Spatial + Freq | Attention | Combined + Cons. | TBD | TBD | TBD | TBD | TBD | TBD |
+
+---
+
+## 3. Ten-Part Ablation Study Matrix Template
+
+Executed automatically via `python main.py ablation --metadata <manifest.csv>`:
+
+| Ablation # | Configuration Name | Branch Mode | Fusion Type | Freq. Bands | Aug. Profile | Consistency Reg. | Clean ROC-AUC | Degraded ROC-AUC | Unseen-Gen ROC-AUC | EER |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **1** | `ablation_01_spatial_only` | `spatial_only` | `none` | N/A | `combined` | Off | TBD | TBD | TBD | TBD |
+| **2** | `ablation_02_frequency_only` | `frequency_only` | `none` | `low,mid,high` | `combined` | Off | TBD | TBD | TBD | TBD |
+| **3** | `ablation_03_spatial_freq_concat` | `both` | `concat` | `low,mid,high` | `combined` | Off | TBD | TBD | TBD | TBD |
+| **4a** | `ablation_04a_fusion_weighted` | `both` | `weighted` | `low,mid,high` | `combined` | Off | TBD | TBD | TBD | TBD |
+| **4b** | `ablation_04b_fusion_attention` | `both` | `attention` | `low,mid,high` | `combined` | Off | TBD | TBD | TBD | TBD |
+| **5** | `ablation_05_fusion_no_robustness` | `both` | `attention` | `low,mid,high` | `none` | Off | TBD | TBD | TBD | TBD |
+| **6** | `ablation_06_fusion_with_robustness` | `both` | `attention` | `low,mid,high` | `combined` | Off | TBD | TBD | TBD | TBD |
+| **7** | `ablation_07_without_consistency` | `both` | `attention` | `low,mid,high` | `combined` | Off ($\lambda=0$) | TBD | TBD | TBD | TBD |
+| **8** | `ablation_08_with_consistency` | `both` | `attention` | `low,mid,high` | `combined` | On ($\lambda=0.5$) | TBD | TBD | TBD | TBD |
+| **9** | `ablation_09_backbone_efficientnet` | `both` | `attention` | `low,mid,high` | `combined` | On ($\lambda=0.5$) | TBD | TBD | TBD | TBD |
+| **10a** | `ablation_10a_freq_low_only` | `both` | `attention` | `low` | `combined` | On ($\lambda=0.5$) | TBD | TBD | TBD | TBD |
+| **10b** | `ablation_10b_freq_mid_high_only` | `both` | `attention` | `mid,high` | `combined` | On ($\lambda=0.5$) | TBD | TBD | TBD | TBD |
+
+---
+
+## 4. Robustness Degradation Sweep Template (Protocol E)
+
+| Degradation Type | Severity Parameter | Level 1 (Clean) | Level 2 | Level 3 | Level 4 | Level 5 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **JPEG Compression** | Quality $Q \in \{100, 85, 70, 50, 30\}$ | TBD | TBD | TBD | TBD | TBD |
+| **Gaussian Blur** | Sigma $\sigma \in \{0.0, 0.5, 1.0, 2.0, 3.0\}$ | TBD | TBD | TBD | TBD | TBD |
+| **Gaussian Noise** | Std $\sigma_n \in \{0.0, 0.01, 0.03, 0.05, 0.08\}$ | TBD | TBD | TBD | TBD | TBD |
+| **Resolution Scaling** | Factor $s \in \{1.0, 0.75, 0.50, 0.35, 0.25\}$ | TBD | TBD | TBD | TBD | TBD |
+| **Color Transformation** | Shift $c \in \{0.0, 0.1, 0.2, 0.3, 0.4\}$ | TBD | TBD | TBD | TBD | TBD |
+| **Combined Degradation** | Tier $t \in \{0, 1, 2, 3, 4\}$ | TBD | TBD | TBD | TBD | TBD |
+
+---
+
+## 5. Reproducing Experiments from Saved Configurations
+
+Every experiment directory generated by `ExperimentManager` stores a complete provenance manifest (`experiment_manifest.json`) and exact configuration snapshot (`config_snapshot.yaml`). Any run can be deterministically reproduced via:
+
+```bash
+python main.py reproduce --manifest experiments/<experiment_id>/experiment_manifest.json
+```
+
+All 5 Cross-Generator Generalization Protocols (A–E) can also be executed directly from the CLI:
+```bash
+# Protocol A: In-Domain Evaluation
+python main.py protocol --name A --metadata /path/to/manifest.csv
+
+# Protocol B: Leave-One-Generator-Out (LOGO) Evaluation
+python main.py protocol --name B --metadata /path/to/manifest.csv
+
+# Protocol C: Selected-to-Unseen Generators
+python main.py protocol --name C --metadata /path/to/manifest.csv \
+    --train-generators FaceSwap Deepfakes --unseen-generators NeuralTextures Face2Face
+
+# Protocol D: Cross-Dataset Evaluation
+python main.py protocol --name D --metadata /path/to/manifest.csv \
+    --train-datasets FF++ --unseen-datasets Celeb-DF DFDC
+
+# Protocol E: Cross-Generator under Compression & Post-Processing
+python main.py protocol --name E --metadata /path/to/manifest.csv \
+    --train-generators FaceSwap Deepfakes --unseen-generators NeuralTextures Face2Face
+```
+
+---
+
+## 6. Research Paper Manuscript Structure Template (15 Sections)
+
+The codebase, mathematical formulations, and automated evaluation tables are organized to map directly into a 15-section research paper submission once experimental runs are completed on the target dataset:
+
+1. **Abstract**: Summary of the cross-generator generalization and compression robustness challenge, the proposed **Spatial-Frequency Robustness Network (SFR-Net)**, dual-view consistency regularization, and key empirical findings (*to be populated after dataset evaluation*).
+2. **Introduction**: Societal and forensic motivation for reliable deepfake detection under real-world social-media transmission cascades, overview of failure modes in spatial-only classifiers, and summary of contributions.
+3. **Research Motivation**: Analysis of why generator-specific spatial textures overfit to seen synthesis pipelines and how lossy compression (JPEG/H.264) attenuates high-frequency upsampling footprints while preserving mid-band spectral discrepancies.
+4. **Related Work**: Survey of spatial CNN/ViT detectors, frequency-domain forensic models (2D DCT, FFT, phase spectrum), cross-generator generalization benchmarks, and robustness-aware training.
+5. **Problem Formulation**: Formal definition of binary manipulation detection across seen generator set $G_{\text{train}}$ and disjoint unseen generator set $G_{\text{unseen}}$ under composite degradation operator $\mathcal{T}_\psi$, minimizing the Cross-Generator Generalization Gap $\Delta_{\text{CG}}$ (see [METHODOLOGY.md](METHODOLOGY.md)).
+6. **Proposed Architecture (SFR-Net)**: Dual-branch Spatial-Frequency Robustness Network combining a configurable spatial backbone ($\Phi_{\text{spatial}}$), a differentiable 2D Type-II DCT radial multi-band spectral CNN ($\Phi_{\text{freq}}$), and Cross-Branch Attention Fusion.
+7. **Mathematical Formulation**: Orthonormal 2D DCT decomposition, log-magnitude radial band filtering ($\mathcal{B}_{\text{low}}, \mathcal{B}_{\text{mid}}, \mathcal{B}_{\text{high}}$), attention gating $\boldsymbol{\alpha}$, temperature-calibrated classification head, predictive Shannon entropy $H(p)$, and composite objective $\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{cls}}(I) + \mathcal{L}_{\text{cls}}(\tilde{I}) + \lambda_{\text{cons}} \mathcal{L}_{\text{cons}}(\mathbf{z}, \tilde{\mathbf{z}})$.
+8. **Experimental Methodology**: Dataset adapters, multi-level zero-leakage split verification (`video_id`, `subject_id`, `filepath`, perceptual `aHash`), Protocols A–E, and forensic operating metrics (ROC-AUC, PR-AUC, EER, TPR@FPR, ECE, Brier Score).
+9. **Baseline Comparisons**: Quantitative comparison of Baselines A (ResNet-18 Spatial), B (EfficientNet-B0 Spatial), C (2D DCT Frequency Only), and D (Unregularized Fusion) against SFR-Net (populated from `experiments/baselines_comparison/baseline_comparison_table.csv`).
+10. **Cross-Generator Results**: Protocol B (Leave-One-Generator-Out), Protocol C (Selected-to-Unseen), and Protocol D (Cross-Dataset) evaluation tables, including per-generator and macro-averaged AUC/F1/EER (`outputs/exp5_cross_generator/generator_wise_metrics.csv`).
+11. **Robustness Results**: Protocol E and 6-condition parametric degradation curves across JPEG quality, Gaussian blur, Gaussian noise, resolution downscaling, color perturbation, and combined chains (`robustness_curves.png`).
+12. **Ablation Studies**: 10-way systematic component ablation isolating spatial vs. frequency branches, fusion mechanisms, robustness training profiles, consistency regularization, backbones, and radial frequency band subsets (`experiments/ablations/ablation_comparison.csv`).
+13. **Explainability Analysis**: Qualitative and quantitative inspection of spatial Grad-CAM overlays alongside 2D DCT log-spectrum radial band energies (`outputs/exp8_explainability/explainability_summary.csv`).
+14. **Limitations**: Discussion of extreme heavy compression failure boundaries, dependency on upstream face detection under severe occlusion, and frame-by-frame aggregation vs. dense spatiotemporal modeling.
+15. **Conclusion**: Summary of architectural insights, forensic calibration, and future directions in open-set generator robustness.
+

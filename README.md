@@ -59,7 +59,7 @@ DeepfakeGuard-X/
 
 ---
 
-## 4. Installation
+## 4. Installation/How To Run
 
 ```bash
 cd DeepfakeGuard-X
